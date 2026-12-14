@@ -1,0 +1,171 @@
+#Q1：英语声音文件及其结构化属性
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+PREFIX schema: <http://schema.org/>
+PREFIX wd: <http://www.wikidata.org/entity/>
+
+SELECT DISTINCT ?file ?url ?transcription ?recordist ?speaker ?recordingDate
+WHERE {
+  ?file wdt:P407 wd:Q1860 ;
+        wdt:P9533 ?transcription ;
+        schema:url ?url .
+
+  OPTIONAL {
+    ?file p:P10893 ?recordistStatement .
+    ?recordistStatement pq:P4174 ?recordist .
+  }
+
+  OPTIONAL {
+    ?file p:P10894 ?speakerStatement .
+    ?speakerStatement pq:P2093 ?speaker .
+  }
+
+  OPTIONAL {
+    ?file wdt:P10135 ?recordingDate .
+  }
+}
+ORDER BY ?recordist ?transcription
+LIMIT 100
+
+
+
+#Q2：录音者为Liyah26的英语声音文件
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+PREFIX schema: <http://schema.org/>
+PREFIX wd: <http://www.wikidata.org/entity/>
+
+SELECT DISTINCT ?file ?url ?transcription ?recordist
+WHERE {
+  ?file wdt:P407 wd:Q1860 ;
+        schema:url ?url ;
+        wdt:P9533 ?transcription .
+
+  ?file p:P10893 ?recordistStatement .
+  ?recordistStatement pq:P4174 ?recordist .
+
+  FILTER(STR(?recordist) = "Liyah26")
+}
+ORDER BY ?transcription
+LIMIT 100
+
+#Q3：同时记录录音者与发声者的声音文件
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+PREFIX schema: <http://schema.org/>
+
+SELECT DISTINCT ?file ?recordist ?speaker
+WHERE {
+  ?file schema:url ?url .
+
+  ?file p:P10893 ?rs .
+  ?rs pq:P4174 ?recordist .
+
+  ?file p:P10894 ?ss .
+  ?ss pq:P2093 ?speaker .
+}
+LIMIT 20
+
+#Q4：录音者与发声者不同的声音文件
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+PREFIX schema: <http://schema.org/>
+
+SELECT DISTINCT ?file ?recordist ?speaker
+WHERE {
+  ?file schema:url ?url .
+
+  ?file p:P10893 ?recordistStatement .
+  ?recordistStatement pq:P4174 ?recordist .
+
+  ?file p:P10894 ?speakerStatement .
+  ?speakerStatement pq:P2093 ?speaker .
+
+  FILTER(STR(?recordist) != STR(?speaker))
+}
+LIMIT 20
+
+#Q5：指定20份录音的语言、转写和录音日期
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX schema: <http://schema.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT
+  ?file
+  ?url
+  ?filename
+  ?transcription
+  ?language
+  ?languageLabel
+  ?recordingDate
+WHERE {
+  VALUES ?file {
+    <https://commons.wikimedia.org/entity/M128042192>
+    <https://commons.wikimedia.org/entity/M128042194>
+    <https://commons.wikimedia.org/entity/M128042203>
+    <https://commons.wikimedia.org/entity/M127660772>
+    <https://commons.wikimedia.org/entity/M127660869>
+    <https://commons.wikimedia.org/entity/M127661188>
+    <https://commons.wikimedia.org/entity/M127661187>
+    <https://commons.wikimedia.org/entity/M127661189>
+    <https://commons.wikimedia.org/entity/M122567858>
+    <https://commons.wikimedia.org/entity/M123547233>
+    <https://commons.wikimedia.org/entity/M127207066>
+    <https://commons.wikimedia.org/entity/M127207077>
+    <https://commons.wikimedia.org/entity/M127207083>
+    <https://commons.wikimedia.org/entity/M127207095>
+    <https://commons.wikimedia.org/entity/M127207090>
+    <https://commons.wikimedia.org/entity/M124311228>
+    <https://commons.wikimedia.org/entity/M124311229>
+    <https://commons.wikimedia.org/entity/M124311230>
+    <https://commons.wikimedia.org/entity/M124311226>
+    <https://commons.wikimedia.org/entity/M124311227>
+  }
+
+  OPTIONAL {
+    ?file schema:url ?url .
+  }
+
+  OPTIONAL {
+    ?file wdt:P9533 ?transcription .
+  }
+
+  OPTIONAL {
+    ?file wdt:P407 ?language .
+  }
+
+  OPTIONAL {
+    ?language rdfs:label ?languageLabel .
+    FILTER(LANG(?languageLabel) = "en")
+  }
+
+  OPTIONAL {
+    ?file wdt:P10135 ?recordingDate .
+  }
+
+  BIND(REPLACE(STR(?url), "^.*/File:", "") AS ?filename)
+}
+ORDER BY ?File
+
+#Q6：克丘亚语Lexeme、Form与发音音频关联
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX ontolex: <http://www.w3.org/ns/lemon/ontolex#>
+
+SELECT ?lexeme ?lemma ?form ?audio
+WHERE {
+  ?lexeme dct:language wd:Q5218 ;
+          a ontolex:LexicalEntry ;
+          wikibase:lemma ?lemma ;
+          ontolex:lexicalForm ?form .
+
+  ?form wdt:P443 ?audio .
+
+  FILTER(CONTAINS(STR(?audio), "LL-Q5218"))
+}
+ORDER BY ?lemma
